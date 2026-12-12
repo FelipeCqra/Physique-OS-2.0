@@ -4,10 +4,10 @@ import type { Catalog, Diet, Exercise, Group, Phases, Plans, Settings } from "./
 import { slug } from "./util";
 
 const byGroup: Record<Group, string[]> = {
-  peito: ["Supino inclinado articulado", "Supino inclinado halter", "Supino reto máquina", "Supino reto halter", "Fly máquina", "Peck deck"],
+  peito: ["Supino inclinado articulado", "Supino inclinado halter", "Supino reto máquina", "Supino reto halter", "Fly máquina", "Peck deck", "Crossover"],
   costas: [
-    "Remada T-bar aberta", "Remada T-bar fechada", "Puxador bilateral", "Puxador aberto romano", "Puxador fechado romano",
-    "Puxador aberto pronado", "Remada baixa máquina apoio de peito", "Remada baixa romano fechado", "Remada curvada halter",
+    "Remada T-Bar", "Puxador bilateral", "Puxador aberto romano", "Puxador fechado romano", "Puxador aberto pronado",
+    "Remada baixa máquina apoio de peito", "Remada baixa romano fechado", "Remada curvada halter", "Remada curvada máquina bilateral",
   ],
   lombar: ["Extensão lombar no banco romano"],
   ombro: [
@@ -15,20 +15,18 @@ const byGroup: Record<Group, string[]> = {
     "Desenvolvimento máquina", "Desenvolvimento halter", "Desenvolvimento smith",
   ],
   biceps: ["Rosca unilateral cabo", "Rosca Scott", "Rosca Scott unilateral", "Rosca martelo corda", "Rosca martelo halter", "Rosca direta halter", "Rosca direta cabo"],
-  triceps: ["Tríceps pulley", "Tríceps pulley encostado", "Tríceps testa unilateral cabo", "Tríceps corda"],
-  antebraco: ["Rosca inversa barra", "Rosca inversa cabo", "Flexão de punho com halter", "Flexão de punho cabo", "Extensão de punho barra", "Extensão de punho cabo"],
+  triceps: ["Tríceps pulley", "Tríceps testa unilateral cabo", "Tríceps corda"],
+  antebraco: ["Rosca inversa barra", "Rosca inversa cabo", "Flexão de punho cabo"],
   quadriceps: [
     "Cadeira extensora", "Leg horizontal unilateral", "Leg horizontal", "Hack machine", "Leg 45", "Agachamento smith",
     "Afundo máquina", "Agachamento máquina", "Belt squat", "Cadeira adutora",
   ],
-  posterior: [
-    "Mesa flexora unilateral", "Cadeira flexora unilateral", "Mesa flexora", "Cadeira flexora", "Stiff",
-    "Flexor em pé unilateral", "Cadeira abdutora",
-  ],
+  posterior: ["Flexora Unilateral", "Mesa flexora", "Cadeira flexora", "Stiff", "Levantamento Terra", "Cadeira abdutora"],
   panturrilha: ["Panturrilha leg horizontal", "Panturrilha sentado", "Panturrilha em pé unilateral livre"],
-  abdomen: [
-    "Abdominal supra máquina", "Abdominal infra máquina", "Abdominal infra livre", "Abdominal oblíquo livre",
-    "Canoinha isometria", "Aquecimento manguito",
+  abdomen: ["Canoinha isometria"],
+  preparacao: [
+    "Aquecimento manguito", "Abdominal supra máquina", "Abdominal infra máquina", "Abdominal infra livre",
+    "Abdominal oblíquo livre", "Abdominal supra corda",
   ],
 };
 
@@ -50,9 +48,9 @@ export const seedPlans: Plans = {
     {
       id: "upper-a", name: "Upper A", kind: "upper",
       items: [
-        it("Remada T-bar aberta", 2), it("Supino inclinado articulado", 3), it("Peck deck", 2),
+        it("Remada T-Bar", 2), it("Supino inclinado articulado", 3), it("Peck deck", 2),
         it("Elevação lateral máquina sentado", 3), it("Rosca unilateral cabo", 2), it("Tríceps pulley", 3),
-        it("Flexão de punho com halter", 2),
+        it("Flexão de punho cabo", 2),
       ],
     },
     {
@@ -72,7 +70,7 @@ export const seedPlans: Plans = {
     {
       id: "lower-b", name: "Lower B", kind: "lower",
       items: [
-        it("Cadeira flexora unilateral", 2), it("Belt squat", 2), it("Cadeira abdutora", 1), it("Stiff", 2),
+        it("Flexora Unilateral", 2), it("Belt squat", 2), it("Cadeira abdutora", 1), it("Stiff", 2),
         it("Panturrilha sentado", 2), it("Extensão lombar no banco romano", 2),
       ],
     },
@@ -158,6 +156,7 @@ export const seedDiet: Diet = {
 export const seedSettings: Settings = {
   restSeconds: 90,
   theme: "auto",
+  catalogVersion: 2,
   volumeTargets: {
     costas: 7, peito: 8, ombro: 5, biceps: 5, triceps: 5, antebraco: 4,
     quadriceps: 7, posterior: 6, panturrilha: 5, lombar: 4,

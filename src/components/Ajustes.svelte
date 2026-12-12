@@ -1,6 +1,7 @@
 <script lang="ts">
   import { app } from "../lib/app.svelte";
   import { GROUP_LABEL, type Group, type Settings } from "../lib/types";
+  import { applyOps, CATALOG_V2, CATALOG_VERSION } from "../lib/catalog";
   import { convertLegacy, type LegacyReport } from "../lib/legacy";
   import { fmtDate } from "../lib/util";
   import Icon from "./Icon.svelte";
@@ -8,8 +9,22 @@
   const set = (patch: Partial<Settings>) => app.saveSettings({ ...$state.snapshot(app.settings), ...patch } as Settings);
   const setTarget = (g: Group, v: number) =>
     set({ volumeTargets: { ...$state.snapshot(app.settings.volumeTargets), [g]: Math.max(0, Math.min(40, v)) } });
-  const groups = Object.keys(GROUP_LABEL) as Group[];
+  const groups = (Object.keys(GROUP_LABEL) as Group[]).filter((g) => g !== "preparacao");
   let busy = $state(false);
+
+  // ---------- reorganização do catálogo (versão combinada) ----------
+  const pending = $derived((app.settings.catalogVersion ?? 1) < CATALOG_VERSION && app.sessionsLoaded);
+  const preview = $derived(pending ? applyOps(CATALOG_V2, $state.snapshot(app.catalog.items) as never, $state.snapshot(app.plans) as never, $state.snapshot(app.sessionsAll) as never) : null);
+  let cat = $state<[number, number] | null>(null);
+  let catError = $state("");
+  async function applyCatalog() {
+    if (!preview) return;
+    catError = ""; cat = [0, preview.sessions.length];
+    try {
+      await app.commitCatalogChange(preview, { version: CATALOG_VERSION, onProgress: (d, t) => (cat = [d, t]) });
+      app.toast("Catálogo reorganizado");
+    } catch (e) { catError = "Falha ao gravar: " + (e as Error).message; } finally { cat = null; }
+  }
 
   // ---------- importar histórico do app antigo ----------
   let report = $state<LegacyReport | null>(null);
@@ -40,6 +55,18 @@
 
 <div class="grid-2">
   <div class="stack">
+    {#if preview && preview.lines.length}
+      <section class="card accent">
+        <h3>Reorganização do catálogo</h3>
+        <p class="muted" style="font-size:13px;margin-bottom:10px">Ajustes combinados: fusões de exercícios, novo grupo "Preparação" e limpeza. Os treinos já importados são atualizados junto.</p>
+        <ul style="margin:0 0 12px;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:4px">
+          {#each preview.lines as l}<li>{l}</li>{/each}
+        </ul>
+        <p class="muted" style="font-size:12px;margin-bottom:10px">{preview.sessions.length} {preview.sessions.length === 1 ? "treino será atualizado" : "treinos serão atualizados"}. Faça um backup antes, se quiser.</p>
+        {#if catError}<p style="color:var(--danger);font-size:13px" role="alert">{catError}</p>{/if}
+        <button class="btn primary block" onclick={applyCatalog} disabled={!!cat}>{cat ? `Aplicando ${cat[0]}/${cat[1]}…` : "Aplicar reorganização"}</button>
+      </section>
+    {/if}
     <section class="card">
       <h3>Aparência</h3>
       <div class="seg" role="radiogroup" aria-label="Tema">

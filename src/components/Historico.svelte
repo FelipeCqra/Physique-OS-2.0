@@ -38,7 +38,7 @@
         <div class="body">
           {#each s.exercises as ex}
             <div class="ex">
-              <b>{ex.name}</b>
+              <b>{app.exById.get(ex.exerciseId)?.name ?? ex.name}</b>
               <div class="row wrap" style="gap:6px;margin-top:6px">
                 {#each ex.sets as st}
                   <span class="chip {st.type === 'work' ? 'accent' : st.type === 'feeder' ? 'warn' : 'info'}" title={SET_LABEL[st.type]}>{setText(ex.name, st, app.exById.get(ex.exerciseId)?.mode === "tempo")}</span>

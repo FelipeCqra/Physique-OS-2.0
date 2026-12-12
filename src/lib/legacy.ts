@@ -1,6 +1,7 @@
 // Conversor do backup do app antigo (coleção "treinos") para o modelo novo.
 // Função pura: não toca no banco. A tela de Ajustes mostra o relatório antes de gravar.
 import type { Exercise, ExerciseLog, Group, Phase, Session, SetLog, SetType } from "./types";
+import { seedCatalog } from "./seed";
 import { phaseOn, slug, weekInPhase } from "./util";
 
 interface OldSet { tipo?: string; placas?: unknown; carga?: unknown; reps?: unknown }
@@ -33,6 +34,7 @@ const ALIAS: Record<string, string> = {
   "abdomen-supra-maquina": "Abdominal supra máquina",
   "abdomen-infra-maquina": "Abdominal infra máquina",
   "abdomen-canoinha": "Canoinha isometria",
+  "abdomen-supra-corda": "Abdominal supra corda",
   manguito: "Aquecimento manguito",
   "elevacao-lateral-cabo-unilateral": "Elevação lateral unilateral cabo",
   "elevacao-lateral-maquina": "Elevação lateral máquina sentado",
@@ -40,19 +42,21 @@ const ALIAS: Record<string, string> = {
   "panturrilha-em-pe-unilateral": "Panturrilha em pé unilateral livre",
   "remada-baixa-cabo-apoio-de-peito": "Remada baixa máquina apoio de peito",
   "triceps-pulley-sem-apoio": "Tríceps pulley",
-};
-/** sem equivalente no catálogo: entram como exercícios novos */
-const NOVOS: Record<string, { name: string; group: Group }> = {
-  "abdomen-supra-corda": { name: "Abdominal supra corda", group: "abdomen" },
-  "banco-romano-baixo": { name: "Banco romano baixo", group: "lombar" },
-  "remada-curvada-maquina-bilateral": { name: "Remada curvada máquina bilateral", group: "costas" },
-  crossover: { name: "Crossover", group: "peito" },
+  "triceps-pulley-encostado": "Tríceps pulley",
+  "remada-t-bar-aberta": "Remada T-Bar",
+  "remada-t-bar-fechada": "Remada T-Bar",
+  "mesa-flexora-unilateral": "Flexora Unilateral",
+  "cadeira-flexora-unilateral": "Flexora Unilateral",
+  "banco-romano-baixo": "Extensão lombar no banco romano",
+  // registrado como "Flexor em pé" porque a ficha Lower antiga não tinha extensão lombar
+  "flexor-em-pe-unilateral": "Extensão lombar no banco romano",
 };
 const ASSUMED = [
   "Elevação lateral máquina → Elevação lateral máquina sentado",
   "Extensão lombar (paravertabral + posterior) → Extensão lombar no banco romano",
   "Remada baixa cabo apoio de peito → Remada baixa máquina apoio de peito",
   "Panturrilha em pé unilateral → Panturrilha em pé unilateral livre",
+  "Flexor em pé unilateral (dez/2026) → Extensão lombar no banco romano",
 ];
 
 const stripSuffix = (n: string) => n.replace(/\s*\([^)]*\)\s*$/, "").trim();
@@ -74,19 +78,18 @@ export function convertLegacy(raw: unknown, catalog: Exercise[], phases: Phase[]
   const mismatches: string[] = [];
   let withoutSets = 0;
 
+  const seedById = new Map(seedCatalog.items.map((e) => [e.id, e]));
   const resolve = (nome: string): { id: string; name: string } => {
     const key = slug(stripSuffix(nome));
     const canon = ALIAS[key];
     const id = canon ? slug(canon) : key;
     const hit = byId.get(id);
     if (hit) return { id: hit.id, name: hit.name };
-    const nv = NOVOS[key];
-    if (nv) {
-      const ex: Exercise = { id: slug(nv.name), name: nv.name, group: nv.group, mode: "reps" };
-      if (!byId.has(ex.id)) novos.set(ex.id, ex);
-      return { id: ex.id, name: ex.name };
+    const fromSeed = seedById.get(id); // catálogo ainda não reorganizado: cria o exercício final
+    if (fromSeed) {
+      if (!novos.has(fromSeed.id)) novos.set(fromSeed.id, { ...fromSeed });
+      return { id: fromSeed.id, name: fromSeed.name };
     }
-    // desconhecido: vira exercício novo em "abdomen"? não — melhor falhar visível
     throw new Error(`Exercício sem correspondência: "${nome}"`);
   };
 

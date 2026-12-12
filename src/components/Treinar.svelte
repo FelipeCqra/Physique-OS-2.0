@@ -115,7 +115,7 @@
           <div class="row between" style="align-items:flex-start">
             <div class="grow">
               <h2 class="ex-name">{ex.name}</h2>
-              <span class="chip">{GROUP_LABEL[app.exById.get(ex.exerciseId)?.group ?? "peito"]}</span>
+              {#if app.exById.get(ex.exerciseId)}<span class="chip">{GROUP_LABEL[app.exById.get(ex.exerciseId)!.group]}</span>{/if}
             </div>
             <div class="row" style="gap:2px">
               <button class="btn icon ghost sm" onclick={() => move(i, -1)} aria-label="Subir exercício" disabled={i === 0}><Icon name="up" size={18} /></button>

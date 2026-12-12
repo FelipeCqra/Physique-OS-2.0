@@ -74,7 +74,7 @@ export function volumeByGroup(
     if (s.deleted || s.date < from || s.date > to) continue;
     for (const ex of s.exercises) {
       const g = groupOf(ex.exerciseId);
-      if (!g) continue;
+      if (!g || g === "preparacao") continue;
       out[g] = (out[g] ?? 0) + workSets(ex).length;
     }
   }

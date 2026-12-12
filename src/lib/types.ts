@@ -1,11 +1,13 @@
 export type Group =
   | "peito" | "costas" | "ombro" | "biceps" | "triceps" | "antebraco"
-  | "quadriceps" | "posterior" | "panturrilha" | "lombar" | "abdomen";
+  | "quadriceps" | "posterior" | "panturrilha" | "lombar" | "abdomen"
+  /** aquecimento/abdominais de apoio: aparece no catálogo e nos treinos, mas NÃO soma no volume semanal */
+  | "preparacao";
 
 export const GROUP_LABEL: Record<Group, string> = {
   peito: "Peito", costas: "Costas", ombro: "Ombro", biceps: "Bíceps", triceps: "Tríceps",
-  antebraco: "Antebraço", quadriceps: "Quadríceps", posterior: "Posterior",
-  panturrilha: "Panturrilha", lombar: "Lombar", abdomen: "Abdômen",
+  antebraco: "Antebraço", quadriceps: "Quadríceps/Adutor", posterior: "Posterior/Glúteo",
+  panturrilha: "Panturrilha", lombar: "Lombar", abdomen: "Abdômen", preparacao: "Preparação",
 };
 
 export interface Exercise {
@@ -77,6 +79,8 @@ export interface Settings {
   restSeconds: number;
   volumeTargets: Partial<Record<Group, number>>;
   theme: "auto" | "dark" | "light";
+  /** versão da organização do catálogo já aplicada (ver catalog.ts) */
+  catalogVersion?: number;
 }
 
 export interface Catalog { items: Exercise[] }

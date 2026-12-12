@@ -3,6 +3,7 @@ import { seedCatalog, seedDiet, seedPhases, seedPlans, seedSettings } from "./se
 import type {
   Catalog, Diet, DietLog, Exercise, ExerciseLog, Phases, Plan, Plans, Session, SetLog, Settings,
 } from "./types";
+import type { CatalogChange } from "./catalog";
 import type { LegacyReport } from "./legacy";
 import { isoDate, phaseOn, setScore, uid, weekInPhase, workSets } from "./util";
 
@@ -54,6 +55,13 @@ class AppState {
     return this.plans.items.find((p) => p.id === id) ?? null;
   });
 
+  /** quantos treinos usam cada exercício (inclui excluídos: o id continua referenciado) */
+  useCount = $derived.by(() => {
+    const m = new Map<string, number>();
+    for (const s of this.sessionsAll) for (const e of s.exercises) m.set(e.exerciseId, (m.get(e.exerciseId) ?? 0) + 1);
+    return m;
+  });
+
   /** última sessão em que cada exercício teve séries válidas → referência de carga */
   lastWork = $derived.by(() => {
     const m = new Map<string, SetLog[]>();
@@ -103,7 +111,7 @@ class AppState {
       watch<Plans>("plans", (v) => (this.plans = v)),
       watch<Phases>("phases", (v) => (this.phases = v)),
       watch<Diet>("diet", (v) => (this.diet = v)),
-      watch<Settings>("settings", (v) => { this.settings = { ...seedSettings, ...v }; this.applyTheme(); }),
+      watch<Settings>("settings", (v) => { this.settings = { ...seedSettings, ...v, catalogVersion: v.catalogVersion ?? 1 }; this.applyTheme(); }),
       b.watchSessions(
         (l) => { this.sessionsAll = l; this.sessionsLoaded = true; },
         (e) => this.toast("Erro ao carregar treinos: " + e.message, "warn"),
@@ -267,6 +275,26 @@ class AppState {
       done = Math.min(r.sessions.length, i + 15);
       onProgress(done, r.sessions.length);
     }
+  }
+
+  /** Grava o resultado de applyOps (catálogo, fichas e treinos que mudaram). */
+  async commitCatalogChange(c: CatalogChange, opts: { version?: number; onProgress?: (d: number, t: number) => void } = {}) {
+    const b = this.backend!;
+    this.catalog = { items: c.catalog };
+    await b.setConfig("catalog", { items: c.catalog });
+    if (c.plansChanged) { this.plans = c.plans; await b.setConfig("plans", c.plans); }
+    for (let i = 0; i < c.sessions.length; i += 15) {
+      await Promise.all(c.sessions.slice(i, i + 15).map((s) => b.saveSession({ ...s, updatedAt: Date.now() })));
+      opts.onProgress?.(Math.min(c.sessions.length, i + 15), c.sessions.length);
+    }
+    if (opts.version) this.saveSettings({ ...$state.snapshot(this.settings), catalogVersion: opts.version } as Settings);
+  }
+
+  /** renomear/trocar modo não mexe nos treinos: o id é estável e a tela busca o nome no catálogo */
+  async editExercise(id: string, patch: Partial<Pick<Exercise, "name" | "mode">>) {
+    const items = $state.snapshot(this.catalog.items).map((e) => (e.id === id ? { ...e, ...patch } : e)) as Exercise[];
+    this.catalog = { items };
+    await this.backend!.setConfig("catalog", { items });
   }
 
   async backup() {
