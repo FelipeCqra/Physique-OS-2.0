@@ -8,23 +8,27 @@
 
   // série histórica por exercício: melhor valor (e1RM em kg, ou placas) de cada sessão
   const history = $derived.by(() => {
-    const m = new Map<string, { unit: "kg" | "pl"; pts: { date: string; value: number; label: string }[] }>();
+    type Pt = { date: string; value: number; label: string };
+    const raw = new Map<string, { kg: Pt[]; pl: Pt[] }>();
     const ordered = [...app.sessions].sort((a, b) => a.date.localeCompare(b.date));
     for (const s of ordered) {
       for (const ex of s.exercises) {
         let best: { value: number; unit: "kg" | "pl"; label: string } | null = null;
         for (const st of ex.sets) {
           const sc = setScore(st);
-          if (sc && (!best || sc.value > best.value)) {
+          if (sc && (!best || (sc.unit === best.unit ? sc.value > best.value : sc.unit === "kg"))) {
             best = { ...sc, label: `${st.load ? fmtNum(st.load) + "kg" : st.plates + "pl"} × ${st.reps}` };
           }
         }
         if (!best) continue;
-        const h = m.get(ex.exerciseId) ?? { unit: best.unit, pts: [] };
-        if (best.unit === h.unit) h.pts.push({ date: s.date, value: Math.round(best.value * 10) / 10, label: best.label });
-        m.set(ex.exerciseId, h);
+        const h = raw.get(ex.exerciseId) ?? { kg: [], pl: [] };
+        h[best.unit === "kg" ? "kg" : "pl"].push({ date: s.date, value: Math.round(best.value * 10) / 10, label: best.label });
+        raw.set(ex.exerciseId, h);
       }
     }
+    // cada exercício usa a unidade com mais registros (kg ou placas), sem misturar as duas no mesmo gráfico
+    const m = new Map<string, { unit: "kg" | "pl"; pts: Pt[] }>();
+    for (const [id, h] of raw) m.set(id, h.kg.length >= h.pl.length ? { unit: "kg", pts: h.kg } : { unit: "pl", pts: h.pl });
     return m;
   });
   const options = $derived(

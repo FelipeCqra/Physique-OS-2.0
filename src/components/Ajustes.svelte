@@ -1,6 +1,8 @@
 <script lang="ts">
   import { app } from "../lib/app.svelte";
   import { GROUP_LABEL, type Group, type Settings } from "../lib/types";
+  import { convertLegacy, type LegacyReport } from "../lib/legacy";
+  import { fmtDate } from "../lib/util";
   import Icon from "./Icon.svelte";
 
   const set = (patch: Partial<Settings>) => app.saveSettings({ ...$state.snapshot(app.settings), ...patch } as Settings);
@@ -8,6 +10,28 @@
     set({ volumeTargets: { ...$state.snapshot(app.settings.volumeTargets), [g]: Math.max(0, Math.min(40, v)) } });
   const groups = Object.keys(GROUP_LABEL) as Group[];
   let busy = $state(false);
+
+  // ---------- importar histórico do app antigo ----------
+  let report = $state<LegacyReport | null>(null);
+  let impError = $state("");
+  let progress = $state<[number, number] | null>(null);
+  async function pickFile(e: Event) {
+    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    report = null; impError = "";
+    if (!f) return;
+    try { report = convertLegacy(JSON.parse(await f.text()), app.catalog.items, app.phases.items); }
+    catch (err) { impError = (err as Error).message; }
+  }
+  async function runImport() {
+    if (!report) return;
+    progress = [0, report.sessions.length];
+    try {
+      await app.importLegacy(report, (d, t) => (progress = [d, t]));
+      app.toast(`${report.sessions.length} treinos importados`);
+      report = null;
+    } catch (err) { impError = "Falha ao gravar: " + (err as Error).message; }
+    finally { progress = null; }
+  }
   async function backup() {
     busy = true;
     try { await app.backup(); app.toast("Backup baixado"); } catch (e) { app.toast("Erro no backup: " + (e as Error).message, "warn"); } finally { busy = false; }
@@ -45,6 +69,30 @@
       </div>
     </section>
   </div>
+
+  <section class="card">
+    <h3>Importar histórico do app antigo</h3>
+    <p class="muted" style="font-size:13px;margin-bottom:10px">Escolha o JSON de backup do sistema anterior. Você vê um resumo antes de gravar; importar de novo não duplica.</p>
+    <input class="input" type="file" accept="application/json,.json" onchange={pickFile} aria-label="Arquivo de backup" />
+    {#if impError}<p style="color:var(--danger);font-size:13px;margin-top:10px" role="alert">{impError}</p>{/if}
+    {#if report}
+      <div class="stack" style="gap:10px;margin-top:14px">
+        <p><b>{report.sessions.length}</b> treinos · {fmtDate(report.firstDate)} → {fmtDate(report.lastDate)}</p>
+        <div class="list">
+          {#each report.perPhase as [label, n]}
+            <div class="item" style="padding:7px 0"><span class="grow">{label}</span><span class="num" style="font-size:18px;font-weight:700">{n}</span></div>
+          {/each}
+        </div>
+        {#if report.newExercises.length}<p class="muted" style="font-size:13px">Novos no catálogo: {report.newExercises.map((e) => e.name).join(", ")}.</p>{/if}
+        {#if report.withoutSets}<p class="muted" style="font-size:13px">{report.withoutSets} treinos antigos têm só a lista de exercícios (sem cargas/reps).</p>{/if}
+        {#if report.skipped.length}<p class="muted" style="font-size:13px">Ignorados: {report.skipped.map((s) => `${fmtDate(s.date)} (${s.reason})`).join("; ")}.</p>{/if}
+        {#if report.weekRuleMismatches.length}<p style="color:var(--warn);font-size:13px">Fora da regra de semanas: {report.weekRuleMismatches.join("; ")}</p>{/if}
+        <button class="btn primary block" onclick={runImport} disabled={!!progress}>
+          {progress ? `Importando ${progress[0]}/${progress[1]}…` : `Importar ${report.sessions.length} treinos`}
+        </button>
+      </div>
+    {/if}
+  </section>
 
   <section class="card">
     <h3>Alvo de séries válidas por semana</h3>

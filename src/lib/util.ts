@@ -89,3 +89,6 @@ export const num = (v: unknown): number | null => {
 
 export const fmtNum = (n: number, d = 2) => String(Number(n.toFixed(d))).replace(".", ",");
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+export const slug = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");

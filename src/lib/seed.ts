@@ -1,9 +1,7 @@
 // Conteúdo inicial (migrado do app antigo). É gravado no Firestore no 1º login
 // e, a partir daí, a fonte da verdade é o banco — não este arquivo.
 import type { Catalog, Diet, Exercise, Group, Phases, Plans, Settings } from "./types";
-
-const slug = (s: string) =>
-  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+import { slug } from "./util";
 
 const byGroup: Record<Group, string[]> = {
   peito: ["Supino inclinado articulado", "Supino inclinado halter", "Supino reto máquina", "Supino reto halter", "Fly máquina", "Peck deck"],

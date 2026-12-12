@@ -32,7 +32,7 @@
         <summary>
           <div class="grow">
             <div class="display" style="font-size:22px">{s.planName}</div>
-            <span class="muted" style="font-size:12px">{fmtDate(s.date)} · {plural(totalSets(s), "série válida", "séries válidas")}{s.durationMin ? ` · ${s.durationMin} min` : ""}</span>
+            <span class="muted" style="font-size:12px">{fmtDate(s.date)} · {s.exercises.every((e) => e.sets.length === 0) ? "sem séries registradas" : plural(totalSets(s), "série válida", "séries válidas")}{s.durationMin ? ` · ${s.durationMin} min` : ""}</span>
           </div>
         </summary>
         <div class="body">

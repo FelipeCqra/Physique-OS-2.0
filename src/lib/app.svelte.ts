@@ -3,6 +3,7 @@ import { seedCatalog, seedDiet, seedPhases, seedPlans, seedSettings } from "./se
 import type {
   Catalog, Diet, DietLog, Exercise, ExerciseLog, Phases, Plan, Plans, Session, SetLog, Settings,
 } from "./types";
+import type { LegacyReport } from "./legacy";
 import { isoDate, phaseOn, setScore, uid, weekInPhase, workSets } from "./util";
 
 export interface Toast { id: number; text: string; tone: "ok" | "warn"; action?: { label: string; run: () => void } }
@@ -250,6 +251,23 @@ class AppState {
   // ---------- configuração ----------
   savePlans(p: Plans) { this.plans = p; this.fireAndReport(this.backend!.setConfig("plans", $state.snapshot(p)), "as fichas"); }
   saveSettings(s: Settings) { this.settings = s; this.applyTheme(); this.fireAndReport(this.backend!.setConfig("settings", $state.snapshot(s)), "as preferências"); }
+
+  /** Grava o resultado de convertLegacy: exercícios novos no catálogo e 1 doc por treino (ids fixos → reimportar não duplica). */
+  async importLegacy(r: LegacyReport, onProgress: (done: number, total: number) => void) {
+    const b = this.backend!;
+    if (r.newExercises.length) {
+      const known = new Set(this.catalog.items.map((e) => e.id));
+      const items = [...$state.snapshot(this.catalog.items), ...r.newExercises.filter((e) => !known.has(e.id))];
+      this.catalog = { items };
+      await b.setConfig("catalog", { items });
+    }
+    let done = 0;
+    for (let i = 0; i < r.sessions.length; i += 15) {
+      await Promise.all(r.sessions.slice(i, i + 15).map((s) => b.saveSession(s)));
+      done = Math.min(r.sessions.length, i + 15);
+      onProgress(done, r.sessions.length);
+    }
+  }
 
   async backup() {
     const data = await this.backend!.exportAll();
