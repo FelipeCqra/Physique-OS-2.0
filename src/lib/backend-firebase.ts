@@ -9,7 +9,15 @@ import { clean, type Backend } from "./backend";
 import type { DietLog, Session } from "./types";
 
 export function createFirebaseBackend(): Backend {
-  const env = import.meta.env;
+    // Tolerante a variáveis coladas com aspas ou quebra de linha no fim (erro comum ao copiar do .env).
+  const v = (x: unknown) => String(x ?? "").trim().replace(/^["']+|["']+$/g, "").trim();
+  const env = {
+    VITE_FIREBASE_API_KEY: v(import.meta.env.VITE_FIREBASE_API_KEY),
+    VITE_FIREBASE_AUTH_DOMAIN: v(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN),
+    VITE_FIREBASE_PROJECT_ID: v(import.meta.env.VITE_FIREBASE_PROJECT_ID),
+    VITE_FIREBASE_APP_ID: v(import.meta.env.VITE_FIREBASE_APP_ID),
+    VITE_APPCHECK_SITE_KEY: v(import.meta.env.VITE_APPCHECK_SITE_KEY),
+  };
   if (!env.VITE_FIREBASE_API_KEY || !env.VITE_FIREBASE_PROJECT_ID) {
     throw new Error("Configuração do Firebase ausente. Copie .env.example para .env.local e preencha.");
   }
