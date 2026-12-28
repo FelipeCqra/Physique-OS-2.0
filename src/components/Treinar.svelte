@@ -1,13 +1,21 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
   import { app } from "../lib/app.svelte";
-  import { GROUP_LABEL, SET_LABEL, type ExerciseLog, type SetLog, type SetType } from "../lib/types";
+  import { GROUP_LABEL, SET_LABEL, type ExerciseLog, type SetLog, type SetType, type Technique } from "../lib/types";
   import { DOW_LONG, fmtNum, isoDate } from "../lib/util";
+  import { techniqueText } from "../lib/util";
   import ExercisePicker from "./ExercisePicker.svelte";
+  import TecnicaSheet from "./TecnicaSheet.svelte";
   import Icon from "./Icon.svelte";
 
   let picker = $state(false);
   let confirmDiscard = $state(false);
+  let tech = $state<{ set: SetLog } | null>(null);
+  function saveTechnique(t: Technique | undefined) {
+    if (!tech) return;
+    if (t) tech.set.technique = t; else delete tech.set.technique;
+    tech = null;
+  }
 
   // salva o rascunho no aparelho a cada alteração
   $effect(() => {
@@ -137,6 +145,7 @@
             </div>
             {#each ex.sets as s, si (si)}
               {@const ref = refFor(ex, si)}
+              <div class="setwrap">
               <div class="set" class:tempo class:done={s.done}>
                 <button class="type {s.type}" onclick={() => (s.type = NEXT[s.type])} aria-label="Tipo da série: {SET_LABEL[s.type]}. Toque para trocar">{SET_LABEL[s.type]}</button>
                 {#if !tempo}
@@ -145,6 +154,12 @@
                 {/if}
                 <input class="input num" type="number" inputmode="numeric" min="0" placeholder={ref?.reps ? String(ref.reps) : tempo ? "s" : "reps"} bind:value={s.reps} aria-label={tempo ? "Segundos" : "Repetições"} />
                 <button class="check" class:on={s.done} onclick={() => toggleDone(ex, si)} aria-label={s.done ? "Desmarcar série" : "Concluir série"} aria-pressed={!!s.done}><Icon name="check" size={20} /></button>
+              </div>
+              {#if s.type === "work"}
+                <button class="tech" class:on={!!s.technique} onclick={() => (tech = { set: s })}>
+                  {#if s.technique}⚡ {techniqueText(s.technique)}{:else}＋ Técnica avançada{/if}
+                </button>
+              {/if}
               </div>
             {/each}
           </div>
@@ -186,6 +201,10 @@
   <ExercisePicker onclose={() => (picker = false)} onpick={(e) => { app.addExercise(e); picker = false; }} />
 {/if}
 
+{#if tech}
+  <TecnicaSheet initial={tech.set.technique} onsave={saveTechnique} onclose={() => (tech = null)} />
+{/if}
+
 {#if confirmDiscard}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="sheet-back" onclick={(e) => e.target === e.currentTarget && (confirmDiscard = false)}>
@@ -216,6 +235,9 @@
   .type.warmup { color: var(--info); }
   .check { min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); display: grid; place-items: center; }
   .check.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .setwrap { display: flex; flex-direction: column; gap: 3px; }
+  .tech { align-self: flex-start; min-height: 26px; padding: 0 4px; border: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 600; text-align: left; }
+  .tech.on { color: var(--accent); }
   .note { margin-top: 10px; min-height: 40px; font-size: 14px; }
   .rest { position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px); max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--surface-3); border: 1px solid var(--accent); box-shadow: var(--shadow); color: var(--accent); }
   .rest .t { font-size: 30px; font-weight: 700; color: var(--text); }

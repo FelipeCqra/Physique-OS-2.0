@@ -110,7 +110,11 @@ class AppState {
       watch<Catalog>("catalog", (v) => (this.catalog = v)),
       watch<Plans>("plans", (v) => (this.plans = v)),
       watch<Phases>("phases", (v) => (this.phases = v)),
-      watch<Diet>("diet", (v) => (this.diet = v)),
+      watch<Diet>("diet", (v) => {
+        // formato antigo (ciclo de carbo: profiles/weekly) → substitui pela dieta constante nova
+        if (!Array.isArray(v?.plans)) { this.diet = structuredClone(seedDiet); void b.setConfig("diet", seedDiet).catch(() => {}); }
+        else this.diet = v;
+      }),
       watch<Settings>("settings", (v) => { this.settings = { ...seedSettings, ...v, catalogVersion: v.catalogVersion ?? 1 }; this.applyTheme(); }),
       b.watchSessions(
         (l) => { this.sessionsAll = l; this.sessionsLoaded = true; },
@@ -241,6 +245,13 @@ class AppState {
   }
 
   // ---------- dieta ----------
+  /** plano vigente na data: o que cobre o dia; fora de qualquer período vale o último que já começou (ex.: semana de deload) */
+  dietFor(date: string) {
+    const ps = [...this.diet.plans].sort((a, b) => a.start.localeCompare(b.start));
+    return ps.find((p) => p.start <= date && (p.end === null || date <= p.end))
+      ?? [...ps].reverse().find((p) => p.start <= date)
+      ?? ps[0] ?? null;
+  }
   dietLogFor(date: string): DietLog {
     return this.dietLogs.find((l) => l.date === date) ?? { date, eaten: [] };
   }

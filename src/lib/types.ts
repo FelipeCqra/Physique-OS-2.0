@@ -25,12 +25,24 @@ export interface ScheduleDay { dow: number; planId: string | null; cardioMin?: n
 export type SetType = "warmup" | "feeder" | "work";
 export const SET_LABEL: Record<SetType, string> = { warmup: "Aquec.", feeder: "Feeder", work: "Válida" };
 
+/** Técnica avançada aplicada a uma série. A carga/reps da própria linha é a série principal. */
+export interface DropStep { plates?: number | null; load?: number | null; reps?: number | null }
+export type Technique =
+  /** blocks = repetições de cada bloco de rest-pause feito DEPOIS da série principal */
+  | { kind: "restpause"; blocks: number[] }
+  /** exercício conjugado + carga/placas (e reps) usados nele */
+  | { kind: "biset"; exerciseId: string; name: string; plates?: number | null; load?: number | null; reps?: number | null }
+  /** cada drop = uma redução de carga; o nº de drops é drops.length */
+  | { kind: "drop"; drops: DropStep[] };
+export const TECHNIQUE_LABEL = { restpause: "Rest-pause", biset: "Bi-set", drop: "Drop set" } as const;
+
 export interface SetLog {
   type: SetType;
   plates?: number | null;
   load?: number | null;
   reps: number | null;
   done?: boolean;
+  technique?: Technique;
 }
 export interface ExerciseLog { exerciseId: string; name: string; sets: SetLog[]; note?: string }
 
@@ -61,18 +73,16 @@ export interface Phase {
 }
 
 export interface Meal { title: string; time: string; desc: string; kcal: number; carb: number; prot: number; fat: number }
-export interface DietProfile {
-  id: string; name: string; tone: "info" | "ok" | "warn" | "accent";
+/** Dieta constante (sem ciclo de carbo): cada plano vale para um período (normalmente um bloco). */
+export interface DietPlan {
+  id: string;
+  name: string;
+  start: string;               // YYYY-MM-DD
+  end: string | null;
   targets: { kcal: number; carb: number; prot: number; fat: number };
   meals: Meal[];
 }
-export interface Diet {
-  title: string;
-  validUntil?: string;
-  /** índice 0 = domingo → id do perfil */
-  weekly: string[];
-  profiles: DietProfile[];
-}
+export interface Diet { plans: DietPlan[] }
 export interface DietLog { date: string; eaten: boolean[]; waterMl?: number }
 
 export interface Settings {

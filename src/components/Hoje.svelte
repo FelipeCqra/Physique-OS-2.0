@@ -19,7 +19,7 @@
   const cardio = $derived(app.plans.schedule.find((s) => s.dow === d.getDay())?.cardioMin);
   const doneToday = $derived(doneDates.has(app.today));
 
-  const profile = $derived(app.diet.profiles.find((p) => p.id === app.diet.weekly[d.getDay()]));
+  const profile = $derived(app.dietFor(app.today));
   const log = $derived(app.dietLogFor(app.today));
   const eatenKcal = $derived(profile ? profile.meals.reduce((a, m, i) => a + (log.eaten[i] ? m.kcal : 0), 0) : 0);
   const plannedCount = $derived(app.plans.schedule.filter((s) => s.planId).length);
@@ -91,7 +91,7 @@
     <div class="stack">
       {#if profile}
         <button class="card diet" onclick={() => (app.tab = "dieta")}>
-          <div class="row between"><h3 style="margin:0">Dieta de hoje</h3><span class="chip {profile.tone}">{profile.name}</span></div>
+          <div class="row between"><h3 style="margin:0">Dieta de hoje</h3><span class="chip accent">{profile.name}</span></div>
           <div class="row" style="align-items:baseline;gap:6px;margin-top:8px">
             <span class="num" style="font-size:40px;font-weight:700;line-height:1">{eatenKcal}</span>
             <span class="muted">/ {profile.targets.kcal} kcal</span>

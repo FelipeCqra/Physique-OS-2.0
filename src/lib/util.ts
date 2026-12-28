@@ -1,4 +1,4 @@
-import type { ExerciseLog, Group, Phase, Session, SetLog } from "./types";
+import type { ExerciseLog, Group, Phase, Session, SetLog, Technique } from "./types";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -92,3 +92,16 @@ export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 
 
 export const slug = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
+/** "40 kg × 8", "6 pl × 10", "kg"... usado no histórico e nos resumos */
+export const loadText = (x: { plates?: number | null; load?: number | null; reps?: number | null }) => {
+  const c = x.load ? `${fmtNum(x.load)} kg` : x.plates ? `${fmtNum(x.plates)} pl` : "";
+  return [c, x.reps ? `× ${x.reps}` : ""].filter(Boolean).join(" ") || "—";
+};
+
+export function techniqueText(t: Technique | undefined): string {
+  if (!t) return "";
+  if (t.kind === "restpause") return `Rest-pause · ${t.blocks.length} ${t.blocks.length === 1 ? "bloco" : "blocos"}: ${t.blocks.join(" + ")} reps`;
+  if (t.kind === "biset") return `Bi-set com ${t.name} · ${loadText(t)}`;
+  return `Drop set · ${t.drops.length} ${t.drops.length === 1 ? "drop" : "drops"}: ${t.drops.map(loadText).join(" → ")}`;
+}

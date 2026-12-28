@@ -1,7 +1,7 @@
 <script lang="ts">
   import { app } from "../lib/app.svelte";
   import { SET_LABEL, type Session } from "../lib/types";
-  import { fmtDate, fmtNum, phaseOn, plural, weekInPhase } from "../lib/util";
+  import { fmtDate, fmtNum, phaseOn, plural, techniqueText, weekInPhase } from "../lib/util";
   import Icon from "./Icon.svelte";
 
   const groups = $derived.by(() => {
@@ -41,9 +41,12 @@
               <b>{app.exById.get(ex.exerciseId)?.name ?? ex.name}</b>
               <div class="row wrap" style="gap:6px;margin-top:6px">
                 {#each ex.sets as st}
-                  <span class="chip {st.type === 'work' ? 'accent' : st.type === 'feeder' ? 'warn' : 'info'}" title={SET_LABEL[st.type]}>{setText(ex.name, st, app.exById.get(ex.exerciseId)?.mode === "tempo")}</span>
+                  <span class="chip {st.type === 'work' ? 'accent' : st.type === 'feeder' ? 'warn' : 'info'}" title={SET_LABEL[st.type]}>{setText(ex.name, st, app.exById.get(ex.exerciseId)?.mode === "tempo")}{st.technique ? " ⚡" : ""}</span>
                 {/each}
               </div>
+              {#each ex.sets as st, si}
+                {#if st.technique}<p class="tq">⚡ Série {si + 1}: {techniqueText(st.technique)}</p>{/if}
+              {/each}
               {#if ex.note}<p class="muted" style="font-size:13px;margin-top:6px">↳ {ex.note}</p>{/if}
             </div>
           {/each}
@@ -61,5 +64,6 @@
 <style>
   .ex { padding: 10px 0; border-top: 1px solid var(--line); }
   .ex:first-child { border: 0; padding-top: 0; }
+  .tq { margin-top: 6px; font-size: 13px; color: var(--accent); }
   .note { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 13px; border-left: 3px solid var(--accent); }
 </style>

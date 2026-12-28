@@ -105,49 +105,28 @@ export const seedPhases: Phases = {
   ],
 };
 
+const REF4 = { title: "Refeição 4", time: "22h", desc: "80g cuscuz cru + 5 ovos", kcal: 656, carb: 69, prot: 36, fat: 26 };
+
 export const seedDiet: Diet = {
-  title: "Cutting Bloco 2 · Ciclo de carbo",
-  validUntil: "2026-12-27",
-  weekly: ["medio_alto", "alto", "medio", "baixo", "alto", "medio", "medio_alto"],
-  profiles: [
+  plans: [
     {
-      id: "baixo", name: "Carbo baixo", tone: "info",
-      targets: { kcal: 2049, carb: 214, prot: 160, fat: 62 },
+      id: "cut-b2", name: "Cutting · Bloco 2", start: "2026-11-30", end: "2026-12-27",
+      targets: { kcal: 2420, carb: 296, prot: 167, fat: 64 },
       meals: [
-        { title: "Refeição 1", time: "10h", desc: "70g tapioca + 5 ovos + 20g aveia em flocos finos + 1 banana", kcal: 673, carb: 75, prot: 34, fat: 28 },
-        { title: "Refeição 2", time: "14h", desc: "170g filé de frango (cru) + 40g macarrão (cru) + 50g batata (crua)", kcal: 360, carb: 35, prot: 45, fat: 4 },
-        { title: "Refeição 3", time: "18h", desc: "170g filé de frango (cru) + 40g macarrão (cru) + 50g batata (crua)", kcal: 360, carb: 35, prot: 45, fat: 4 },
-        { title: "Refeição 4", time: "22h", desc: "80g cuscuz (cru) + 5 ovos", kcal: 656, carb: 69, prot: 36, fat: 26 },
+        { title: "Refeição 1", time: "10h", desc: "5 ovos + 120g tapioca + 30g aveia + 1 banana prata", kcal: 829, carb: 109, prot: 35, fat: 28 },
+        { title: "Refeição 2", time: "14h", desc: "170g filé de peito cru + 50g macarrão cru + 100g batata inglesa crua", kcal: 427, carb: 49, prot: 47, fat: 5 },
+        { title: "Refeição 3", time: "18h", desc: "170g filé de peito cru + 50g macarrão cru + 100g batata inglesa crua + 1 banana", kcal: 509, carb: 68, prot: 48, fat: 5 },
+        { ...REF4 },
       ],
     },
     {
-      id: "medio", name: "Carbo médio", tone: "ok",
-      targets: { kcal: 2371, carb: 283, prot: 167, fat: 63 },
+      id: "cut-b3", name: "Cutting · Bloco 3", start: "2027-01-04", end: "2027-01-31",
+      targets: { kcal: 2307, carb: 268, prot: 165, fat: 64 },
       meals: [
-        { title: "Refeição 1", time: "10h", desc: "120g tapioca + 5 ovos + 30g aveia em flocos finos + 1 banana", kcal: 829, carb: 109, prot: 35, fat: 28 },
-        { title: "Refeição 2", time: "14h", desc: "170g filé de frango (cru) + 70g macarrão (cru) + 100g batata (crua)", kcal: 495, carb: 63, prot: 50, fat: 5 },
-        { title: "Refeição 3", time: "18h", desc: "170g filé de frango (cru) + 40g macarrão (cru) + 100g batata (crua)", kcal: 392, carb: 42, prot: 46, fat: 4 },
-        { title: "Refeição 4", time: "22h", desc: "80g cuscuz (cru) + 5 ovos", kcal: 655, carb: 69, prot: 36, fat: 26 },
-      ],
-    },
-    {
-      id: "medio_alto", name: "Carbo médio-alto", tone: "warn",
-      targets: { kcal: 2452, carb: 302, prot: 168, fat: 64 },
-      meals: [
-        { title: "Refeição 1", time: "10h", desc: "120g tapioca + 5 ovos + 30g aveia em flocos finos + 1 banana", kcal: 829, carb: 109, prot: 35, fat: 28 },
-        { title: "Refeição 2", time: "14h", desc: "170g filé de frango (cru) + 70g macarrão (cru) + 100g batata (crua)", kcal: 495, carb: 63, prot: 50, fat: 5 },
-        { title: "Refeição 3", time: "18h", desc: "170g filé de frango (cru) + 40g macarrão (cru) + 100g batata (crua) + 1 banana", kcal: 473, carb: 61, prot: 47, fat: 5 },
-        { title: "Refeição 4", time: "22h", desc: "80g cuscuz (cru) + 5 ovos", kcal: 655, carb: 69, prot: 36, fat: 26 },
-      ],
-    },
-    {
-      id: "alto", name: "Carbo alto", tone: "accent",
-      targets: { kcal: 2721, carb: 359, prot: 175, fat: 65 },
-      meals: [
-        { title: "Refeição 1", time: "10h", desc: "130g tapioca + 5 ovos + 30g aveia em flocos finos + 1 banana", kcal: 854, carb: 115, prot: 35, fat: 28 },
-        { title: "Refeição 2", time: "14h", desc: "170g filé de frango (cru) + 80g macarrão (cru) + 100g batata (crua)", kcal: 529, carb: 70, prot: 51, fat: 5 },
-        { title: "Refeição 3", time: "18h", desc: "170g filé de frango (cru) + 80g macarrão (cru) + 100g batata (crua) + 1 banana", kcal: 610, carb: 89, prot: 52, fat: 6 },
-        { title: "Refeição 4", time: "22h", desc: "100g cuscuz (cru) + 5 ovos", kcal: 728, carb: 85, prot: 37, fat: 26 },
+        { title: "Refeição 1", time: "10h", desc: "5 ovos + 100g tapioca + 30g aveia + 1 banana prata", kcal: 782, carb: 98, prot: 35, fat: 28 },
+        { title: "Refeição 2", time: "14h", desc: "170g filé de peito cru + 70g macarrão cru", kcal: 428, carb: 48, prot: 48, fat: 5 },
+        { title: "Refeição 3", time: "18h", desc: "170g filé de peito cru + 50g macarrão cru + 1 banana", kcal: 442, carb: 53, prot: 46, fat: 5 },
+        { ...REF4 },
       ],
     },
   ],
